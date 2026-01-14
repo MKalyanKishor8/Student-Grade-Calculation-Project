@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Internal Marks Calculation System</title>
+    <link rel="stylesheet" href="style.css">
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+        /* ================= PASSWORD TOGGLE ================= */
+        document.querySelectorAll(".password-box span").forEach(icon => {
+            icon.addEventListener("click", () => {
+                const input = icon.previousElementSibling;
+                input.type = input.type === "password" ? "text" : "password";
+                icon.textContent = input.type === "password" ? "👁" : "🙈";
+            });
+        });
+
+        /* ================= TEACHER CALCULATION ================= */
+        const calcBtn = document.querySelector("#teacher button");
+        const resultBox = document.querySelector("#teacher .result-box");
+
+        calcBtn.addEventListener("click", () => {
+            const subject = document.querySelector("#teacher select").value;
+            const roll = document.querySelector('#teacher input[placeholder="Roll Number"]').value;
+            const mid1 = parseFloat(document.querySelector('#teacher input[placeholder="Mid-1 (out of 25)"]').value);
+            const mid2 = parseFloat(document.querySelector('#teacher input[placeholder="Mid-2 (out of 25)"]').value);
+            const weekend = parseFloat(document.querySelector('#teacher input[placeholder="Weekend Test (out of 5)"]').value);
+
+            if (!roll || isNaN(mid1) || isNaN(mid2) || isNaN(weekend) || subject === "Select Subject") {
+                alert("Please enter all details correctly");
+                return;
+            }
+
+            const bestMid = Math.max(mid1, mid2);
+            const midAverage = (mid1 + mid2) / 2;
+
+            const internalMarks = ((bestMid / 25) * 20 + weekend).toFixed(2);
+
+            resultBox.innerHTML = `
+                <p><strong>Best Mid:</strong> ${bestMid}</p>
+                <p><strong>Mid Average:</strong> ${midAverage.toFixed(2)}</p>
+                <p><strong>Internal Marks:</strong> ${internalMarks} / 30</p>
+            `;
+
+            const key = roll + "_marks";
+            let data = JSON.parse(localStorage.getItem(key)) || {};
+            data[subject] = internalMarks;
+            localStorage.setItem(key, JSON.stringify(data));
+
+            alert("Marks Saved Successfully!");
+        });
+
+        /* ================= STUDENT VIEW ================= */
+        const studentInputs = document.querySelectorAll("#student input");
+
+        studentInputs[0].addEventListener("blur", () => {
+            const roll = studentInputs[0].value;
+            if (!roll) return;
+
+            const data = JSON.parse(localStorage.getItem(roll + "_marks")) || {};
+            const rows = document.querySelectorAll("#student table tr");
+
+            for (let i = 1; i < rows.length; i++) {
+                const subject = rows[i].cells[0].innerText;
+                rows[i].cells[1].innerText = data[subject] || "--";
+            }
+        });
+
+    });
+    </script>
+</head>
+
+<body>
+
+<!-- ===== WELCOME PAGE ===== -->
+<div class="container">
+    <h1>Student Internal Marks Calculation System</h1>
+    <p>B.Tech 1st Year – Semester 1 (JNTU-V)</p>
+
+    <a href="#teacher" class="btn">Teacher Portal</a>
+    <a href="#student" class="btn">Student Portal</a>
+</div>
+
+<!-- ===== TEACHER PORTAL UI ===== -->
+<div class="container section" id="teacher">
+    <h2>Teacher Portal</h2>
+
+    <input type="text" placeholder="Username">
+
+    <div class="password-box">
+        <input type="password" placeholder="Password">
+        <span>👁</span>
+    </div>
+
+    <h3>Enter Student Marks</h3>
+
+    <select>
+        <option>Select Subject</option>
+        <option>Mathematics - I</option>
+        <option>Engineering Chemistry</option>
+        <option>Engineering Graphics</option>
+        <option>BCME</option>
+        <option>Introduction to Programming</option>
+    </select>
+
+    <input type="text" placeholder="Roll Number">
+    <input type="number" placeholder="Mid-1 (out of 25)">
+    <input type="number" placeholder="Mid-2 (out of 25)">
+    <input type="number" placeholder="Weekend Test (out of 5)">
+
+    <button>Calculate Internal Marks</button>
+
+    <div class="result-box">
+        <p><strong>Best Mid:</strong> --</p>
+        <p><strong>Mid Average:</strong> --</p>
+        <p><strong>Internal Marks:</strong> -- / 30</p>
+    </div>
+</div>
+
+<!-- ===== STUDENT PORTAL UI ===== -->
+<div class="container section" id="student">
+    <h2>Student Portal</h2>
+
+    <input type="text" placeholder="Roll Number">
+
+    <div class="password-box">
+        <input type="password" placeholder="Password">
+        <span>👁</span>
+    </div>
+
+    <h3>View Internal Marks</h3>
+
+    <table>
+        <tr>
+            <th>Subject</th>
+            <th>Internal Marks</th>
+        </tr>
+        <tr>
+            <td>Mathematics - I</td>
+            <td>--</td>
+        </tr>
+        <tr>
+            <td>Engineering Chemistry</td>
+            <td>--</td>
+        </tr>
+        <tr>
+            <td>Engineering Graphics</td>
+            <td>--</td>
+        </tr>
+        <tr>
+            <td>BCME</td>
+            <td>--</td>
+        </tr>
+        <tr>
+            <td>Introduction to Programming</td>
+            <td>--</td>
+        </tr>
+    </table>
+</div>
+
+</body>
+</html>
